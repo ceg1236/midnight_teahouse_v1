@@ -5,6 +5,7 @@
  */
 
 import { google } from 'googleapis'
+import { unstable_cache } from 'next/cache'
 import { eventDates } from '../content/event-invite.config'
 import { getCapacityFromSheet, getDefaultCapacitySettings, mergeCapacityForTicketFormats } from './sheets-capacity'
 import type { CapacitySettings } from './sheets-capacity'
@@ -334,6 +335,22 @@ export async function getAvailabilityForDates(
     )
     return null
   }
+}
+
+/**
+ * Cached variant of getAvailabilityForDates for display purposes (e.g. page render).
+ * Sheets reads can take seconds, which otherwise blocks the whole SSR response on every
+ * request. Capacity enforcement at checkout always calls getAvailabilityForDates directly
+ * for a live read, so a short staleness window here only affects "sold out" button styling.
+ */
+export function getAvailabilityForDatesCached(
+  dates: readonly EventDate[],
+  options?: AvailabilityOptions
+): Promise<DateAvailability[] | null> {
+  return unstable_cache(() => getAvailabilityForDates(dates, options), [
+    'availability',
+    dates.map((d) => d.id).join(','),
+  ], { revalidate: 20 })()
 }
 
 export function getTicketPoolAvailability(
