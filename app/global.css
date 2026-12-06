@@ -1656,3 +1656,36 @@ html::-webkit-scrollbar {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   showroom- : light gallery theme for /showroom (product photos sit on a warm,
+   neutral backdrop, so the page background is a lighter tint of the same cream
+   rather than the dark "mw-" theme used on event pages)
+   ========================================================================== */
+
+.showroom-page {
+  --showroom-bg: #f4ede1;
+  --showroom-text: #3a2c20;
+  --showroom-text-muted: #7d6c59;
+  --showroom-border: rgba(58, 44, 32, 0.12);
+  --showroom-frame-bg: #e9ddc9;
+  background-color: var(--showroom-bg);
+  color: var(--showroom-text);
+  font-family: 'Newsreader', serif;
+}
+
+.showroom-heading {
+  font-family: 'Aboreto', cursive;
+}
+
+.showroom-frame {
+  background-color: var(--showroom-frame-bg);
+  outline-offset: 4px;
+}
+.showroom-frame:focus-visible {
+  outline: 2px solid rgba(58, 44, 32, 0.4);
+}
+
+.showroom-caption {
+  color: var(--showroom-text-muted);
+}
