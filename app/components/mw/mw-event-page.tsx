@@ -270,11 +270,11 @@ export function MwEventPage({
                 label="Showroom"
                 value={
                   <>
-                    Browse the teaware from our trip in our{' '}
+                    Browse and buy teaware and more from our recent trip. Check out a sample in our{' '}
                     <Link href="/showroom" className="mw-link">
                       online showroom
                     </Link>
-                    .
+                    . We will have much more in-person.
                   </>
                 }
               />
