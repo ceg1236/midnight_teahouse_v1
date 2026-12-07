@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import Link from 'next/link'
 import type { EventDate, EventTier } from '../../../content/event-schema'
 import { apiPath } from '../../../lib/client-api-url'
 import { decodeTokenPayload } from '../../../lib/admin-token-decode'
@@ -264,6 +265,18 @@ export function MwEventPage({
                 label="Included"
                 value="Gongfu tea tables, live music, art-making"
                 note="Featuring curated teas and teaware from China and Taiwan"
+              />
+              <DetailRow
+                label="Showroom"
+                value={
+                  <>
+                    Browse the teaware from our trip in our{' '}
+                    <Link href="/showroom" className="mw-link">
+                      online showroom
+                    </Link>
+                    .
+                  </>
+                }
               />
               <DetailRow label="Good to know" value="The teahouse is a device- and shoes-free space." last />
             </dl>
@@ -550,7 +563,7 @@ function DetailRow({
   last,
 }: {
   label: string
-  value: string
+  value: ReactNode
   note?: string
   last?: boolean
 }) {
