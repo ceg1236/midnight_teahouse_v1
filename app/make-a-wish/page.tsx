@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getAvailabilityForDatesCached, getMockAvailabilityForDates } from '../../lib/sheets-availability'
+import { buildAvailabilityState } from '../../lib/availability-state'
 import { getEventConfig } from '../../lib/event-registry'
 import { MwEventPage } from '../components/mw/mw-event-page'
 
@@ -46,12 +47,7 @@ export default async function MakeAWishPage({
     availability = await getAvailabilityForDatesCached(eventConfig.dates)
   }
 
-  const soldOutByDateId: Record<string, boolean> = {}
-  if (availability) {
-    for (const a of availability) {
-      soldOutByDateId[a.dateId] = a.soldOut
-    }
-  }
+  const { soldOutByDateId, remainingByDateId } = buildAvailabilityState(availability)
 
   const ticket = firstString(params.ticket)
 
@@ -61,6 +57,7 @@ export default async function MakeAWishPage({
       dates={eventConfig.dates}
       tiers={eventConfig.tiers}
       soldOutByDateId={soldOutByDateId}
+      remainingByDateId={remainingByDateId}
       initialTicket={ticket}
     />
   )

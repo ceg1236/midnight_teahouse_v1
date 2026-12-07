@@ -16,6 +16,8 @@ type MwEventPageProps = {
   dates: readonly EventDate[]
   tiers: readonly EventTier[]
   soldOutByDateId: Record<string, boolean>
+  /** dateId -> seats remaining; used for low-inventory messaging */
+  remainingByDateId?: Record<string, number>
   /** Admin/door-sale token: bypasses sold-out and pre-fills date/tier. */
   initialTicket?: string
 }
@@ -38,7 +40,14 @@ function deviceType(): 'mobile' | 'tablet' | 'desktop' {
   return 'desktop'
 }
 
-export function MwEventPage({ eventSlug, dates, tiers, soldOutByDateId, initialTicket }: MwEventPageProps) {
+export function MwEventPage({
+  eventSlug,
+  dates,
+  tiers,
+  soldOutByDateId,
+  remainingByDateId = {},
+  initialTicket,
+}: MwEventPageProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [bypassSoldOut, setBypassSoldOut] = useState(false)
   const [selectedDateId, setSelectedDateId] = useState<string | null>(null)
@@ -287,7 +296,15 @@ export function MwEventPage({ eventSlug, dates, tiers, soldOutByDateId, initialT
                           </a>
                         ) : null}
                       </div>
-                      <div className="sm:shrink-0">
+                      <div className="sm:shrink-0 sm:text-right">
+                        {!effectiveSoldOut[d.id] &&
+                        typeof remainingByDateId[d.id] === 'number' &&
+                        remainingByDateId[d.id] > 0 &&
+                        remainingByDateId[d.id] < 10 ? (
+                          <p className="mw-font-body mb-2 text-[14px] text-[var(--mw-gold)]">
+                            Only {remainingByDateId[d.id]} ticket{remainingByDateId[d.id] === 1 ? '' : 's'} remaining
+                          </p>
+                        ) : null}
                         {effectiveSoldOut[d.id] ? (
                           <button type="button" disabled className="mw-btn-outline" aria-disabled>
                             Sold out
