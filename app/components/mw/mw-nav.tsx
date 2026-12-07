@@ -17,6 +17,7 @@ function linksForVariant(variant: MwNavVariant): { wordmarkHref: string; links: 
       return {
         wordmarkHref: '/',
         links: [
+          { label: 'Showroom', href: '/showroom' },
           { label: 'Private events', href: '/private-events' },
           { label: 'Reserve', href: '#evenings', gold: true },
         ],
