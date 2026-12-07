@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import Link from 'next/link'
 import type { EventDate, EventTier } from '../../../content/event-schema'
 import { apiPath } from '../../../lib/client-api-url'
 import { decodeTokenPayload } from '../../../lib/admin-token-decode'
@@ -16,6 +17,8 @@ type MwEventPageProps = {
   dates: readonly EventDate[]
   tiers: readonly EventTier[]
   soldOutByDateId: Record<string, boolean>
+  /** dateId -> seats remaining; used for low-inventory messaging */
+  remainingByDateId?: Record<string, number>
   /** Admin/door-sale token: bypasses sold-out and pre-fills date/tier. */
   initialTicket?: string
 }
@@ -38,7 +41,14 @@ function deviceType(): 'mobile' | 'tablet' | 'desktop' {
   return 'desktop'
 }
 
-export function MwEventPage({ eventSlug, dates, tiers, soldOutByDateId, initialTicket }: MwEventPageProps) {
+export function MwEventPage({
+  eventSlug,
+  dates,
+  tiers,
+  soldOutByDateId,
+  remainingByDateId = {},
+  initialTicket,
+}: MwEventPageProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [bypassSoldOut, setBypassSoldOut] = useState(false)
   const [selectedDateId, setSelectedDateId] = useState<string | null>(null)
@@ -256,6 +266,19 @@ export function MwEventPage({ eventSlug, dates, tiers, soldOutByDateId, initialT
                 value="Gongfu tea tables, live music, art-making"
                 note="Featuring curated teas and teaware from China and Taiwan"
               />
+              <DetailRow
+                label="Showroom"
+                value="Browse and buy teaware and more from our recent trip."
+                note={
+                  <>
+                    Preview samples in our{' '}
+                    <Link href="/showroom" className="mw-link">
+                      online showroom
+                    </Link>
+                    . We&rsquo;ll have more in-person.
+                  </>
+                }
+              />
               <DetailRow label="Good to know" value="The teahouse is a device- and shoes-free space." last />
             </dl>
           </section>
@@ -287,7 +310,15 @@ export function MwEventPage({ eventSlug, dates, tiers, soldOutByDateId, initialT
                           </a>
                         ) : null}
                       </div>
-                      <div className="sm:shrink-0">
+                      <div className="sm:shrink-0 sm:text-right">
+                        {!effectiveSoldOut[d.id] &&
+                        typeof remainingByDateId[d.id] === 'number' &&
+                        remainingByDateId[d.id] > 0 &&
+                        remainingByDateId[d.id] < 10 ? (
+                          <p className="mw-font-body mb-2 text-[14px] text-[var(--mw-gold)]">
+                            Only {remainingByDateId[d.id]} ticket{remainingByDateId[d.id] === 1 ? '' : 's'} remaining
+                          </p>
+                        ) : null}
                         {effectiveSoldOut[d.id] ? (
                           <button type="button" disabled className="mw-btn-outline" aria-disabled>
                             Sold out
@@ -533,8 +564,8 @@ function DetailRow({
   last,
 }: {
   label: string
-  value: string
-  note?: string
+  value: ReactNode
+  note?: ReactNode
   last?: boolean
 }) {
   return (
