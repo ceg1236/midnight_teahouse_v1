@@ -25,11 +25,11 @@ function piece(slug: string, name: string, hasVideo = true): ShowroomPiece {
 
 export const showroomPieces: ShowroomPiece[] = [
   // Teapots
-  piece('round-teapot-ball-knob', 'Xi Shi 西施 — Zi Ni Purple Clay Teapot'),
-  piece('round-teapot-bud-knob', 'Gua Xing 瓜形 Melon Shape — Duan Ni Yellow Clay Teapot'),
+  piece('round-teapot-ball-knob', 'Xi Shi 西施 — Yixing Purple Clay Teapot'),
+  piece('round-teapot-bud-knob', 'Gua Xing 瓜形 Melon Shape — Yixing Yellow Clay Teapot'),
   piece('ring-lid-teapot', 'Sang Bian 桑扁 — Yixing Clay Wood-Fired Teapot'),
-  piece('celadon-squat-teapot', 'Gao Shi Piao 高石瓢 Tall Shi Piao — Yixing Clay Wood-Fired Teapot'),
-  piece('amber-bulbous-teapot', 'Li Xing 梨形 Pear Shape — Yixing Wood-Fired Teapot'),
+  piece('celadon-squat-teapot', 'Gao Shi Piao 高石瓢 Tall Stone Ladle — Yixing Clay Wood-Fired Teapot'),
+  piece('amber-bulbous-teapot', 'Li Xing 梨形 Pear Shape — Yixing Clay Wood-Fired Teapot'),
   // Gaiwans
   piece('blue-rim-gaiwan', 'Flower-Rim Gaiwan — Wood-Fired Ash Glaze'),
   piece('rust-speckled-gaiwan', 'Speckled Gaiwan — Wood-Fired'),
