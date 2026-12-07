@@ -268,9 +268,10 @@ export function MwEventPage({
               />
               <DetailRow
                 label="Showroom"
-                value={
+                value="Browse and buy teaware and more from our recent trip."
+                note={
                   <>
-                    Browse and buy teaware and more from our recent trip. Check out a sample in our{' '}
+                    Check out a sample in our{' '}
                     <Link href="/showroom" className="mw-link">
                       online showroom
                     </Link>
@@ -564,7 +565,7 @@ function DetailRow({
 }: {
   label: string
   value: ReactNode
-  note?: string
+  note?: ReactNode
   last?: boolean
 }) {
   return (
