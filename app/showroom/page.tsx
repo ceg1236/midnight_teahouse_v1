@@ -35,6 +35,27 @@ export default function ShowroomPage() {
             <ShowroomCard key={piece.slug} piece={piece} />
           ))}
         </div>
+
+        <p className="mt-16 border-t border-[var(--showroom-border)] pt-6 text-[14px] text-[var(--showroom-text-muted)]">
+          Photography by Xiaofan Fang —{' '}
+          <a
+            href="https://www.instagram.com/xiaofan.fang.photo/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-[var(--showroom-text)]"
+          >
+            Instagram
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://www.xiaofanfang.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-[var(--showroom-text)]"
+          >
+            Website
+          </a>
+        </p>
       </main>
     </div>
   )
