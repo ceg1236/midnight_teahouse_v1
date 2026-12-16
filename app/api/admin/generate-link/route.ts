@@ -9,14 +9,21 @@ function getBaseUrl(): string {
 }
 
 export async function POST(req: NextRequest) {
-  let body: { password?: string; dateId?: string; tierId?: string; door?: boolean; eventSlug?: string }
+  let body: {
+    password?: string
+    dateId?: string
+    tierId?: string
+    door?: boolean
+    eventSlug?: string
+    quantity?: number
+  }
   try {
     body = await req.json()
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
-  const { password, dateId, tierId, door, eventSlug } = body
+  const { password, dateId, tierId, door, eventSlug, quantity } = body
   const event = getEventConfig(eventSlug)
   const expected = process.env.ADMIN_PASSWORD
   if (!expected || !password || password !== expected) {
@@ -30,18 +37,23 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  const quantityValid = typeof quantity === 'number' && Number.isFinite(quantity)
+  const clampedQuantity = quantityValid ? Math.min(4, Math.max(1, Math.round(quantity))) : undefined
+  const quantityPayload = clampedQuantity && clampedQuantity !== 1 ? { quantity: clampedQuantity } : {}
+
   try {
     let token: string
     if (door) {
-      token = signToken({ door: true })
+      token = signToken({ door: true, ...quantityPayload })
     } else if (dateId && event.dates.some((d) => d.id === dateId)) {
       const tierIdValid = !tierId || event.tiers.some((t) => t.id === tierId)
       token = signToken({
         dateId,
         ...(tierIdValid && tierId ? { tierId } : {}),
+        ...quantityPayload,
       })
     } else {
-      token = signToken({ open: true })
+      token = signToken({ open: true, ...quantityPayload })
     }
 
     const baseUrl = getBaseUrl()

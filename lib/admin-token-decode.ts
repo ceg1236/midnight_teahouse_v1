@@ -8,6 +8,7 @@ export type AdminTokenPayload = {
   tierId?: string
   door?: boolean
   open?: boolean
+  quantity?: number
   exp: number
 }
 

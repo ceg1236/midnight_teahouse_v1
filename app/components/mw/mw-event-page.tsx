@@ -81,20 +81,22 @@ export function MwEventPage({
     const payload = decodeTokenPayload(initialTicket)
     if (!payload) return
     setBypassSoldOut(true)
+    const presetQuantity =
+      typeof payload.quantity === 'number' ? Math.min(4, Math.max(1, Math.round(payload.quantity))) : 1
     if (payload.door) {
       const today = new Date().toISOString().slice(0, 10)
       const doorDateId = resolveDoorDate(today, dates)
       if (doorDateId) {
         setSelectedDateId(doorDateId)
         setSelectedTierId('community')
-        setQuantity(1)
+        setQuantity(presetQuantity)
         setStep(3)
       }
     } else if (payload.dateId && dates.some((d) => d.id === payload.dateId)) {
       setSelectedDateId(payload.dateId)
       if (payload.tierId && tiers.some((t) => t.id === payload.tierId)) {
         setSelectedTierId(payload.tierId)
-        setQuantity(1)
+        setQuantity(presetQuantity)
         setStep(3)
       } else {
         setStep(2)

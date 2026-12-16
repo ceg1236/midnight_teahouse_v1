@@ -1,8 +1,9 @@
 /**
  * Signed tokens for admin links and door sales.
- * Payload: { dateId?, tierId?, door?, exp }
+ * Payload: { dateId?, tierId?, door?, quantity?, exp }
  * - Specific: dateId (+ optional tierId) – pre-selects date/tier
  * - Door: door: true – generic bypass, date inferred, tier defaults to Community
+ * - quantity: pre-fills ticket count (1-4), e.g. for comping a group
  */
 
 import { createHmac, timingSafeEqual } from 'crypto'
@@ -12,6 +13,7 @@ export type AdminTokenPayload = {
   tierId?: string
   door?: boolean
   open?: boolean
+  quantity?: number
   exp: number
 }
 
