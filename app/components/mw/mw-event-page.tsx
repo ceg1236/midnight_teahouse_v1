@@ -51,6 +51,7 @@ export function MwEventPage({
 }: MwEventPageProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [bypassSoldOut, setBypassSoldOut] = useState(false)
+  const [lockedReservation, setLockedReservation] = useState(false)
   const [selectedDateId, setSelectedDateId] = useState<string | null>(null)
   const [selectedTierId, setSelectedTierId] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
@@ -90,17 +91,17 @@ export function MwEventPage({
         setSelectedDateId(doorDateId)
         setSelectedTierId('community')
         setQuantity(presetQuantity)
-        setStep(3)
+        setLockedReservation(true)
+        setStep(2)
       }
     } else if (payload.dateId && dates.some((d) => d.id === payload.dateId)) {
       setSelectedDateId(payload.dateId)
       if (payload.tierId && tiers.some((t) => t.id === payload.tierId)) {
         setSelectedTierId(payload.tierId)
-        setQuantity(presetQuantity)
-        setStep(3)
-      } else {
-        setStep(2)
       }
+      setQuantity(presetQuantity)
+      setLockedReservation(true)
+      setStep(2)
     }
     // payload.open: no date/tier preset, just bypass sold-out (stays on step 1)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -126,7 +127,7 @@ export function MwEventPage({
 
   function selectTier(tierId: string) {
     setSelectedTierId(tierId)
-    setQuantity(1)
+    if (!lockedReservation) setQuantity(1)
     if (tierId === 'supported') {
       setSupportedPrice(SUPPORTED_MIN)
       setSupportedPriceInput(String(SUPPORTED_MIN))
@@ -135,7 +136,7 @@ export function MwEventPage({
 
   function clearTier() {
     setSelectedTierId(null)
-    setQuantity(1)
+    if (!lockedReservation) setQuantity(1)
   }
 
   async function finishBooking() {
@@ -352,18 +353,24 @@ export function MwEventPage({
 
             {step === 2 && selectedDate && (
               <div className="mw-step-enter mx-auto flex w-full max-w-[760px] flex-col gap-6">
-                <BackLink onClick={() => setStep(1)} />
+                {!lockedReservation && <BackLink onClick={() => setStep(1)} />}
                 <StepHeader
                   n={2}
                   title="Choose your ticket"
                   subline={`${selectedDate.label} · 7–11 pm`}
                 />
+                {lockedReservation && (
+                  <p className="mw-font-body text-center text-[15px] text-[var(--mw-text-muted)]">
+                    This link reserves {quantity} ticket{quantity === 1 ? '' : 's'} for this date.
+                  </p>
+                )}
 
                 <TierRow
                   tier={community}
                   isFirst
                   selected={selectedTierId === 'community'}
                   quantity={quantity}
+                  locked={lockedReservation}
                   onSelect={() => selectTier('community')}
                   onQtyChange={setQuantity}
                   onRemove={clearTier}
@@ -372,6 +379,7 @@ export function MwEventPage({
                   tier={patron}
                   selected={selectedTierId === 'patron'}
                   quantity={quantity}
+                  locked={lockedReservation}
                   onSelect={() => selectTier('patron')}
                   onQtyChange={setQuantity}
                   onRemove={clearTier}
@@ -396,6 +404,7 @@ export function MwEventPage({
                     tier={supported}
                     selected={selectedTierId === 'supported'}
                     quantity={quantity}
+                    locked={lockedReservation}
                     price={supportedPrice}
                     priceInput={supportedPriceInput}
                     onSelect={() => selectTier('supported')}
@@ -623,6 +632,7 @@ function TierRow({
   onQtyChange,
   onRemove,
   isFirst,
+  locked,
 }: {
   tier?: EventTier
   selected: boolean
@@ -631,6 +641,7 @@ function TierRow({
   onQtyChange: (q: number) => void
   onRemove: () => void
   isFirst?: boolean
+  locked?: boolean
 }) {
   if (!tier) return null
   return (
@@ -648,7 +659,11 @@ function TierRow({
       </div>
       <div className="sm:shrink-0">
         {selected ? (
-          <Stepper quantity={quantity} onChange={onQtyChange} onZero={onRemove} label={tier.label} />
+          locked ? (
+            <StaticQty quantity={quantity} />
+          ) : (
+            <Stepper quantity={quantity} onChange={onQtyChange} onZero={onRemove} label={tier.label} />
+          )
         ) : (
           <button type="button" onClick={onSelect} className="mw-btn-outline">
             Select
@@ -670,6 +685,7 @@ function SupportedTierRow({
   onRemove,
   onPriceInputChange,
   onHide,
+  locked,
 }: {
   tier: EventTier
   selected: boolean
@@ -681,6 +697,7 @@ function SupportedTierRow({
   onRemove: () => void
   onPriceInputChange: (v: string) => void
   onHide: () => void
+  locked?: boolean
 }) {
   const invalid = selected && price < SUPPORTED_MIN
   return (
@@ -714,7 +731,11 @@ function SupportedTierRow({
               className={`mw-input text-center ${invalid ? 'mw-input--error' : ''}`}
               style={{ width: '64px', height: '44px', padding: 0 }}
             />
-            <Stepper quantity={quantity} onChange={onQtyChange} onZero={onRemove} label={tier.label} />
+            {locked ? (
+              <StaticQty quantity={quantity} />
+            ) : (
+              <Stepper quantity={quantity} onChange={onQtyChange} onZero={onRemove} label={tier.label} />
+            )}
           </>
         ) : (
           <button type="button" onClick={onSelect} className="mw-btn-outline">
@@ -728,6 +749,14 @@ function SupportedTierRow({
         ) : null}
       </div>
     </div>
+  )
+}
+
+function StaticQty({ quantity }: { quantity: number }) {
+  return (
+    <span className="mw-font-body text-[16px] text-[var(--mw-text-muted)]">
+      {quantity} ticket{quantity === 1 ? '' : 's'} (fixed)
+    </span>
   )
 }
 
