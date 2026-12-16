@@ -82,6 +82,7 @@ function LinkTab({ password }: { password: string }) {
   const [dateId, setDateId] = useState('')
   const [tierId, setTierId] = useState('')
   const [door, setDoor] = useState(false)
+  const [quantity, setQuantity] = useState(1)
   const [generatedUrl, setGeneratedUrl] = useState('')
   const [copied, setCopied] = useState(false)
   const [generateError, setGenerateError] = useState('')
@@ -97,6 +98,7 @@ function LinkTab({ password }: { password: string }) {
         password,
         eventSlug,
         door,
+        quantity,
         ...(dateId && { dateId }),
         ...(tierId && { tierId }),
       }),
@@ -150,6 +152,21 @@ function LinkTab({ password }: { password: string }) {
             className="accent-[#FAE0B9]"
           />
           <span className="text-sm text-[#D9D0BF]">Door (QR) – date inferred, tier defaults to Community</span>
+        </label>
+
+        <label className="block">
+          <span className="text-sm text-[#D9D0BF]">Number of tickets</span>
+          <select
+            value={quantity}
+            onChange={(e) => setQuantity(Number(e.target.value))}
+            className="mt-1 block w-full rounded-lg border border-[#FAE0B9]/50 bg-[#2E0303]/50 px-4 py-3 text-[#FAEBD4] focus:border-[#FAE0B9] focus:outline-none"
+          >
+            {[1, 2, 3, 4].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
         </label>
 
         {!door && (
