@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { verifyToken } from '../../../lib/admin-token'
+import { resolveDoorDate } from '../../../lib/door-date'
 import { checkRateLimit } from '../../../lib/rate-limit'
 import { getAvailabilityForDates, getTicketPoolAvailability } from '../../../lib/sheets-availability'
 import { getEventConfig } from '../../../lib/event-registry'
@@ -107,6 +108,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid date' }, { status: 400 })
   }
 
+  // Tokens that prescribe a date lock the order to it (prevents using a comp link's
+  // capacity bypass to book a different, possibly sold-out, date)
+  if (tokenPayload?.dateId && tokenPayload.dateId !== dateId) {
+    return NextResponse.json({ error: 'This link is only valid for a specific date.' }, { status: 400 })
+  }
+  if (tokenPayload?.door) {
+    const today = new Date().toISOString().slice(0, 10)
+    const expectedDateId = resolveDoorDate(today, event.dates)
+    if (expectedDateId && dateId !== expectedDateId) {
+      return NextResponse.json({ error: 'This link is only valid for today’s date.' }, { status: 400 })
+    }
+  }
+
   // Validate the format is actually offered on this date (e.g. tasting is Wed/Thu only)
   if (ticketFormat && event.ticketFormats?.length) {
     const requestedFormat = event.ticketFormats.find((f) => f.id === ticketFormat)
@@ -136,6 +150,18 @@ export async function POST(req: NextRequest) {
   const totalQty = lineItems.reduce((s, li) => s + li.quantity, 0)
   if (totalQty > 4) {
     return NextResponse.json({ error: 'Maximum 4 tickets per order' }, { status: 400 })
+  }
+
+  // Tokens that prescribe a date also lock the ticket count (defaults to 1 if unspecified)
+  if (tokenPayload?.dateId || tokenPayload?.door) {
+    const requiredQty =
+      typeof tokenPayload.quantity === 'number' ? Math.min(4, Math.max(1, Math.round(tokenPayload.quantity))) : 1
+    if (totalQty !== requiredQty) {
+      return NextResponse.json(
+        { error: 'This link is only valid for a fixed number of tickets.' },
+        { status: 400 }
+      )
+    }
   }
 
   // Capacity check (skip if valid admin/door token)
